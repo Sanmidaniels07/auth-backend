@@ -16,7 +16,7 @@ const MAX_ENTRIES = 45_000;
 export const getSitemapEntriesService = async () => {
   const live = { status: ProductStatus.PUBLISHED, store: { isSuspended: false } };
 
-  const [products, stores] = await Promise.all([
+  const [products, stores, collections] = await Promise.all([
     prisma.product.findMany({
       where: live,
       orderBy: { updatedAt: "desc" },
@@ -34,11 +34,19 @@ export const getSitemapEntriesService = async () => {
         products: { where: { status: ProductStatus.PUBLISHED }, orderBy: { updatedAt: "desc" }, take: 1, select: { updatedAt: true } },
       },
     }),
+    // Collections switched on, in a live store, with something to buy.
+    prisma.collection.findMany({
+      where: { isActive: true, store: { isSuspended: false }, items: { some: { product: { status: ProductStatus.PUBLISHED } } } },
+      orderBy: { updatedAt: "desc" },
+      take: 5_000,
+      select: { slug: true, updatedAt: true, store: { select: { slug: true } } },
+    }),
   ]);
 
   return {
     products,
     stores: stores.map((store) => ({ slug: store.slug, updatedAt: store.products[0]?.updatedAt ?? store.createdAt })),
+    collections: collections.map((collection) => ({ store: collection.store.slug, slug: collection.slug, updatedAt: collection.updatedAt })),
   };
 };
 

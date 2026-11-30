@@ -10,7 +10,7 @@
  * /api/seo/sitemap:
  *   get:
  *     summary: Pages to list in the website's sitemap
- *     description: Public. Live products (published, store not suspended) as `{ id, updatedAt }` and stores with at least one live product as `{ slug, updatedAt }`, most recently changed first. The website turns these into /marketplace/product/{id} and /marketplace/seller/{slug} URLs. Cached for 15 minutes.
+ *     description: Public. Live products (published, store not suspended) as `{ id, updatedAt }`, stores with at least one live product as `{ slug, updatedAt }`, and active collections with at least one live product as `{ store, slug, updatedAt }` (store = the store slug), most recently changed first. The website turns these into /marketplace/product/{id}, /marketplace/seller/{slug} and /c/{store}/{slug} URLs. Cached for 15 minutes.
  *     tags:
  *       - SEO
  *     responses:
