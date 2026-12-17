@@ -14,10 +14,12 @@ import {
   updateLeadService,
   updateLeadTemplateService,
 } from "./lead.service";
-import { ListLeadsQuery } from "./lead.validation";
+import { listBuyerInvitesSchema, listLeadsSchema } from "./lead.validation";
 
 export const listLeads = asyncHandler(async (req: Request, res: Response) => {
-  const leads = await listLeadsService(req.query as unknown as ListLeadsQuery);
+  // Parsed here: Express 5 reads req.query afresh from the URL each time,
+  // so the defaults the validate middleware fills in (page, limit) are lost.
+  const leads = await listLeadsService(listLeadsSchema.shape.query.parse(req.query));
   res.status(200).json(apiResponse(leads, "Leads fetched successfully"));
 });
 
@@ -62,6 +64,6 @@ export const deleteLeadTemplate = asyncHandler(async (req: Request, res: Respons
 });
 
 export const listBuyerInvites = asyncHandler(async (req: Request, res: Response) => {
-  const invites = await listBuyerInvitesService(req.query as unknown as { page: number; limit: number });
+  const invites = await listBuyerInvitesService(listBuyerInvitesSchema.shape.query.parse(req.query));
   res.status(200).json(apiResponse(invites, "Buyer invites fetched successfully"));
 });
