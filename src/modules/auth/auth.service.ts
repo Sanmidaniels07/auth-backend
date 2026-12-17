@@ -2,6 +2,7 @@ import prisma from "../../prisma/prisma";
 import { TrafficSource, UserStatus } from "@prisma/client";
 import bcrypt from "bcrypt";
 import { AppError } from "../../utils/appError";
+import { linkVendorInvite } from "../../utils/vendorInvite";
 import { generateResetToken, generateVerificationToken } from "../../utils/token";
 import { generateAccessToken, generateRefreshToken, generateTwoFactorToken } from "../../utils/jwt";
 import { sendEmail } from "./email.services";
@@ -17,6 +18,8 @@ interface SignupData {
   dateOfBirth?: Date;
   /** Seller share link they arrived through (?ref=CODE), if any. */
   referralCode?: string;
+  /** Vendor invite link they arrived through (/join?invite=CODE), if any. */
+  vendorInviteCode?: string;
   /** Where they came from (admin overview). */
   source?: TrafficSource;
 }
@@ -67,7 +70,7 @@ export const issueUserSession = async (
   };
 };
 export const signupService = async (data: SignupData) => {
-  const { name, email, password, dateOfBirth, referralCode, source } = data;
+  const { name, email, password, dateOfBirth, referralCode, vendorInviteCode, source } = data;
 
   if (!name || !email || !password) {
     throw new Error("All fields are required");
@@ -113,6 +116,9 @@ export const signupService = async (data: SignupData) => {
       verificationTokenExpiry: expiry,
     },
   });
+
+  // Invited as a vendor (Invite your vendor / Admin -> Leads).
+  await linkVendorInvite(user.id, vendorInviteCode);
 
   const verificationUrl = `${process.env.FRONTEND_URL}/verify-email/${verificationToken}`;
 
@@ -228,7 +234,7 @@ const finishSignIn = (
  * isNewUser so the website can show the welcome step.
  */
 export const googleAuthService = async (
-  data: { credential: string; referralCode?: string; source?: TrafficSource },
+  data: { credential: string; referralCode?: string; vendorInviteCode?: string; source?: TrafficSource },
   device: DeviceInfo = {}
 ) => {
   const google = await verifyGoogleCredential(data.credential);
@@ -283,6 +289,8 @@ export const googleAuthService = async (
       ...(referredBy ? { referredByStoreId: referredBy.id, referredAt: new Date() } : {}),
     },
   });
+
+  await linkVendorInvite(user.id, data.vendorInviteCode);
 
   return { ...(await issueUserSession(user, device)), isNewUser: true };
 };

@@ -13,6 +13,8 @@ export const signupSchema = z.object({
     dateOfBirth: optionalDateOfBirthField,
     // Seller share link they arrived through (?ref=CODE), if any.
     referralCode: z.string().trim().max(20).optional(),
+    // Vendor invite link they arrived through (/join?invite=CODE), if any.
+    vendorInviteCode: z.string().trim().max(20).optional(),
     source: trafficSourceField,
   }),
 });
@@ -22,6 +24,8 @@ export const googleAuthSchema = z.object({
     // The ID token Google's sign-in button gives the website.
     credential: z.string().min(20).max(4096),
     referralCode: z.string().trim().max(20).optional(),
+    // Vendor invite link they arrived through (/join?invite=CODE), if any.
+    vendorInviteCode: z.string().trim().max(20).optional(),
     source: trafficSourceField,
   }),
 });

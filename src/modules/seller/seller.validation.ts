@@ -44,6 +44,8 @@ export const quickStartSellerSchema = z.object({
     cacNumber: cacNumberField.optional(),
     cacCompanyType: cacCompanyTypeField.optional(),
     agreeToSellerTerms: z.literal(true, { message: "Agree to the Seller Agreement to start selling." }),
+    // Vendor invite link they arrived through (/join?invite=CODE), if any.
+    vendorInviteCode: z.string().trim().max(20).optional(),
   }),
 });
 

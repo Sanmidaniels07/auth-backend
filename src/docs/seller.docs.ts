@@ -162,6 +162,10 @@ export {};
  *               agreeToSellerTerms:
  *                 type: boolean
  *                 enum: [true]
+ *               vendorInviteCode:
+ *                 type: string
+ *                 example: K7Q2M9WX
+ *                 description: Optional. Code from a vendor invite link (/join?invite=) the person arrived through. Links the account to that invite - once, and never to the inviter's own. Unknown codes are ignored.
  *     responses:
  *       201:
  *         description: Store live - the seller profile with `store` (underReview) and `orderLimit`

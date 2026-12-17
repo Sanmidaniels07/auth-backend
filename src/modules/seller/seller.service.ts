@@ -2,6 +2,7 @@ import { CacCompanyType, Role, SellerStatus } from "@prisma/client";
 
 import prisma from "../../prisma/prisma";
 import { AppError } from "../../utils/appError";
+import { linkVendorInvite } from "../../utils/vendorInvite";
 import { createNotificationService } from "../notification/notification.service";
 import { READINESS_SELECT, READINESS_STEPS, missingSetup } from "../../utils/sellerReadiness";
 import { isDojahConfigured } from "../../utils/dojah";
@@ -238,6 +239,10 @@ export const quickStartSellerService = async (userId: string, data: QuickStartSe
     }
     throw error;
   }
+
+  // Invited as a vendor and already had an account (new accounts are
+  // linked at sign-up): link it now. Never stops the store opening.
+  await linkVendorInvite(userId, data.vendorInviteCode);
 
   // With the store named, the CAC lookup can also compare names.
   if (cacNumber && cacNumberChanged(existing?.cacNumber, cacNumber) && isDojahConfigured()) {
