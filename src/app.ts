@@ -42,6 +42,8 @@ import blockRoutes from "./modules/block/block.routes";
 import searchRoutes from "./modules/search/search.routes";
 import seoRoutes from "./modules/seo/seo.routes";
 import referralRoutes from "./modules/referral/referral.routes";
+import vendorInviteRoutes from "./modules/vendor-invite/vendor-invite.routes";
+import leadRoutes from "./modules/lead/lead.routes";
 import stockAlertRoutes from "./modules/stock-alert/stock-alert.routes";
 import recommendationRoutes from "./modules/recommendation/recommendation.routes";
 import paymentLinkRoutes from "./modules/payment-link/payment-link.routes";
@@ -222,6 +224,7 @@ app.use("/api/search", searchRoutes);
 app.use("/api/seo", seoRoutes);
 
 app.use("/api/referrals", referralRoutes);
+app.use("/api/vendor-invites", vendorInviteRoutes);
 
 app.use("/api/stock-alerts", stockAlertRoutes);
 
@@ -236,6 +239,7 @@ app.use("/api/gifts", giftRoutes);
 app.use("/api/push", pushRoutes);
 
 app.use("/api/admin/payouts", payoutRoutes);
+app.use("/api/admin/leads", leadRoutes);
 
 app.use("/api/payment-methods", paymentMethodRoutes);
 app.use("/api/collections", collectionRoutes);

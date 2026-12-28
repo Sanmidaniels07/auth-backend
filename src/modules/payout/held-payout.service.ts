@@ -361,7 +361,7 @@ const payStore = async (storeId: string, units: Unit[], amount: number, force: b
  * orders are claimed before any money moves.
  */
 export const runHeldPayoutsService = async ({ force = false }: { force?: boolean } = {}) => {
-  const summary = { settled: 0, transfers: 0, ready: 0, skipped: {} as Record<string, SkipReason> };
+  const summary = { settled: 0, transfers: 0, ready: 0, skipped: {} as Record<string, SkipReason>, errors: {} as Record<string, string> };
 
   if (transfersEnabled()) await checkPendingTransfers();
 
@@ -391,11 +391,34 @@ export const runHeldPayoutsService = async ({ force = false }: { force?: boolean
       if (result.sent) summary.transfers += 1;
       else if (result.skipped) summary.skipped[storeId] = result.skipped;
     } catch (error) {
+      // Nothing was sent (e.g. Paystack refused the seller's bank account
+      // as a transfer recipient). The orders stay ready and are retried
+      // next run - but someone has to know, or the seller waits forever.
+      const message = error instanceof Error ? error.message : String(error);
       console.error(`Payout to store ${storeId} failed:`, error);
+      summary.errors[storeId] = message;
+      warnAdminsOfStuckPayout(storeId, amount, message);
     }
   }
   return summary;
 };
+
+// At most one warning a day per store (the job retries every few minutes).
+const STUCK_WARNING_GAP_MS = 24 * 60 * 60 * 1000;
+const lastStuckWarning = new Map<string, number>();
+
+const warnAdminsOfStuckPayout = (storeId: string, amount: number, reason: string) =>
+  safely("Stuck payout warning", async () => {
+    const last = lastStuckWarning.get(storeId) ?? 0;
+    if (Date.now() - last < STUCK_WARNING_GAP_MS) return;
+    lastStuckWarning.set(storeId, Date.now());
+    const store = await prisma.store.findUnique({ where: { id: storeId }, select: { name: true } });
+    await notifyAdmins(
+      "A seller payout can't be sent",
+      `₦${amount.toLocaleString("en-NG")} for ${store?.name ?? "a store"} is ready but couldn't be sent: ${reason.slice(0, 200)}. It will keep retrying - check their bank details, or pay by hand in Admin -> Payouts.`,
+      { type: "ADMIN_PAYOUT_FAILED", id: storeId }
+    );
+  });
 
 /**
  * Admin: pay a seller's ready orders by hand (transfers off, or a payout

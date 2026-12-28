@@ -343,6 +343,13 @@ model User {
   referredByStore   Store?    @relation("StoreReferrals", fields: [referredByStoreId], references: [id], onDelete: SetNull)
   referredAt        DateTime?
 
+  // Invite your vendor (vendor-invite/): invites this user sent, and the
+  // invite that brought them in as a seller (one at most).
+  vendorInvitesSent  VendorInvite[] @relation("VendorInvitesSent")
+  vendorInviteJoined VendorInvite?  @relation("VendorInviteJoined")
+  // Admin -> Leads: vendors this admin added.
+  vendorLeadsCreated VendorLead[]   @relation("VendorLeadsCreated")
+
   // Social
   following Follow[] @relation("Follower")
   followers Follow[] @relation("Following")
@@ -2383,4 +2390,119 @@ model CollectionItem {
 
   @@id([collectionId, productId])
   @@index([productId])
+}
+
+// ---- Growth: inviting vendors -------------------------------------------
+//
+// A buyer invites a vendor they already buy from (Instagram, WhatsApp...),
+// or an admin works through a list of vendors found by hand (VendorLead).
+// Either way the vendor gets a personal link nestlyapp.site/join?invite=CODE.
+// Nestly never messages anyone: buyers and admins send the link themselves.
+// Joined / first sale are worked out from real data (the linked user's
+// store and its paid orders), not stored.
+
+model VendorInvite {
+  id String @id @default(cuid())
+
+  // In the link: /join?invite=K7Q2M9WX
+  code String @unique
+
+  // The buyer who sent it (null for an admin lead's invite).
+  invitedById String?
+  invitedBy   User?   @relation("VendorInvitesSent", fields: [invitedById], references: [id], onDelete: Cascade)
+  // What the buyer typed to remember who it was for ("Tola's cakes",
+  // "@tolascakes"). Only the buyer (and admins) see it.
+  vendorLabel String?
+  // Show the buyer's first name on the vendor's page ("Tola invited you").
+  showName    Boolean @default(true)
+
+  // An admin lead's invite.
+  leadId String?     @unique
+  lead   VendorLead? @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  openCount     Int       @default(0)
+  firstOpenedAt DateTime?
+  lastOpenedAt  DateTime?
+
+  // The account that signed up or started selling through it.
+  joinedUserId String?   @unique
+  joinedUser   User?     @relation("VendorInviteJoined", fields: [joinedUserId], references: [id], onDelete: SetNull)
+  joinedAt     DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([invitedById, createdAt])
+}
+
+enum LeadPlatform {
+  INSTAGRAM
+  TIKTOK
+  WHATSAPP
+  FACEBOOK
+  X
+  NAIRALAND
+  OTHER
+}
+
+// Where an admin is with a lead. Joined / first sale come from the lead's
+// invite (see VendorInvite), so they aren't statuses here.
+enum LeadStatus {
+  FOUND
+  MESSAGED
+  REPLIED
+  NOT_INTERESTED
+}
+
+model VendorLead {
+  id String @id @default(cuid())
+
+  platform   LeadPlatform
+  // Lower-case, no "@" - with platform, what spots duplicates. For
+  // WhatsApp, the number as digits.
+  handle     String
+  profileUrl String?
+  name       String?
+  category   String?
+  state      String?
+  area       String?
+  // Where they were found: "#lagoscakes", a Nairaland thread...
+  foundWhere String?
+  notes      String?
+
+  status     LeadStatus    @default(FOUND)
+  messagedAt DateTime?
+  repliedAt  DateTime?
+  // The message template used, to see which one works best.
+  templateId String?
+  template   LeadTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  // Remind the admin who set it (followUpById) on this date.
+  followUpAt         DateTime?
+  followUpById       String?
+  followUpNotifiedAt DateTime?
+
+  invite VendorInvite?
+
+  createdById String
+  createdBy   User     @relation("VendorLeadsCreated", fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([platform, handle])
+  @@index([status])
+  @@index([followUpAt, followUpNotifiedAt])
+}
+
+// Message templates for Admin -> Leads. {name} and {link} are filled in.
+model LeadTemplate {
+  id String @id @default(cuid())
+
+  name     String
+  body     String
+  isActive Boolean @default(true)
+
+  leads VendorLead[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
