@@ -52,7 +52,7 @@
  *               brandColor:
  *                 type: string
  *                 nullable: true
- *                 description: Brand colour as hex (#rrggbb, rrggbb or #rgb), stored lowercase as #rrggbb. Shown on the store page, products and pay links; the website shades it so it stays readable in light and dark mode. "" or null goes back to Nestly colours.
+ *                 description: "Brand colour as hex (#rrggbb, rrggbb or #rgb), stored lowercase as #rrggbb. Shown on the store page, products and pay links; the website shades it so it stays readable in light and dark mode. \"\" or null goes back to Nestly colours."
  *                 example: "#0f766e"
  *               instagram:
  *                 type: string
@@ -70,7 +70,7 @@
  *               whatsapp:
  *                 type: string
  *                 nullable: true
- *                 description: Phone number in any common format (0815 967 1809, +234..., wa.me link) - stored as 2348159671809. Not shown to buyers: only the owner and admins see it.
+ *                 description: "Phone number in any common format (0815 967 1809, +234..., wa.me link) - stored as 2348159671809. Not shown to buyers: only the owner and admins see it."
  *     responses:
  *       201:
  *         description: Store created successfully
@@ -584,7 +584,7 @@
  *               brandColor:
  *                 type: string
  *                 nullable: true
- *                 description: Brand colour as hex (#rrggbb, rrggbb or #rgb), stored lowercase as #rrggbb. Shown on the store page, products and pay links; the website shades it so it stays readable in light and dark mode. "" or null goes back to Nestly colours.
+ *                 description: "Brand colour as hex (#rrggbb, rrggbb or #rgb), stored lowercase as #rrggbb. Shown on the store page, products and pay links; the website shades it so it stays readable in light and dark mode. \"\" or null goes back to Nestly colours."
  *                 example: "#0f766e"
  *               instagram:
  *                 type: string
@@ -602,7 +602,7 @@
  *               whatsapp:
  *                 type: string
  *                 nullable: true
- *                 description: Phone number in any common format (0815 967 1809, +234..., wa.me link) - stored as 2348159671809. Not shown to buyers: only the owner and admins see it.
+ *                 description: "Phone number in any common format (0815 967 1809, +234..., wa.me link) - stored as 2348159671809. Not shown to buyers: only the owner and admins see it."
  *     responses:
  *       200:
  *         description: Store updated successfully
@@ -644,4 +644,47 @@ export {};
  *         description: The trust record
  *       404:
  *         description: Store not found or suspended
+ */
+
+/**
+ * @swagger
+ * /api/stores/{slug}/flat-delivery:
+ *   patch:
+ *     summary: Set one delivery price for all the store's delivery zones
+ *     description: "Requires the store's owner. A number turns it on (0 = free delivery) and every delivery zone charges that price instead of its own - at checkout, gifts, live, payment links (store options) and on the store page. Zones still decide where the store delivers; pickup stays free. null turns it off and each zone charges its own price again. Turning it on needs at least one active delivery zone. Unpaid carts get the new price at checkout (the buyer is asked to confirm if it changed); paid orders keep their own."
+ *     tags:
+ *       - Store
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: slug
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - fee
+ *             properties:
+ *               fee:
+ *                 type: number
+ *                 nullable: true
+ *                 minimum: 0
+ *                 example: 2000
+ *     responses:
+ *       200:
+ *         description: Saved - returns the store's id, slug and flatDeliveryFee
+ *       400:
+ *         description: No active delivery zone yet, or invalid price
+ *       401:
+ *         description: Unauthorized - no or invalid token
+ *       403:
+ *         description: Not the store's owner
+ *       404:
+ *         description: Store not found
  */

@@ -4,6 +4,7 @@ import { DeliveryVehicle, ShippingOptionType } from "@prisma/client";
 import prisma from "../../prisma/prisma";
 import { findState } from "../../data/nigeria-locations";
 import { isAdminUser } from "../../utils/isAdmin";
+import { withFlatRate } from "../../utils/flatDelivery";
 import { generateReferralCode } from "../../utils/referral";
 import { AppError } from "../../utils/appError";
 import { generateUniqueSlug, RESERVED_STORE_SLUGS } from "../../utils/slugify";
@@ -332,6 +333,9 @@ export const getPublicStoreService = async (
   if (!store || (store.isSuspended && !viewerIsAdmin)) {
     throw new AppError("Store not found.", 404);
   }
+
+  // Buyers see what they'd pay: the flat delivery rate on every zone.
+  store.shippingOptions = withFlatRate(store.shippingOptions, store.flatDeliveryFee);
 
   let isFollowing = false;
 
@@ -834,5 +838,30 @@ export const setStoreVerifiedService = async (
   return prisma.store.update({
     where: { id: storeId },
     data: { isVerified },
+  });
+};
+
+/**
+ * Turns the store's flat delivery rate on (a price, 0 = free) or off (null).
+ * Only the price changes - zones still decide where the store delivers, so
+ * it needs at least one active delivery zone. Unpaid carts pick it up at
+ * checkout; paid orders keep their own price.
+ */
+export const setFlatDeliveryService = async (userId: string, slug: string, fee: number | null) => {
+  const store = await getOwnedStoreBySlug(userId, slug);
+
+  if (fee !== null) {
+    const zones = await prisma.shippingOption.count({
+      where: { storeId: store.id, isArchived: false, type: ShippingOptionType.DELIVERY },
+    });
+    if (zones === 0) {
+      throw new AppError("Add at least one delivery zone first, so buyers know where you deliver.", 400);
+    }
+  }
+
+  return prisma.store.update({
+    where: { id: store.id },
+    data: { flatDeliveryFee: fee === null ? null : Math.round(fee * 100) / 100 },
+    select: { id: true, slug: true, flatDeliveryFee: true },
   });
 };

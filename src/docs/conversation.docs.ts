@@ -99,7 +99,7 @@
  *         description: Conversation not found (or you're not a participant)
  *   post:
  *     summary: Send a message
- *     description: Requires authentication and being a participant. Delivered in real time to the other participant via Socket.IO if they're connected. In a conversation involving a seller (anyone with a store), phone numbers, bank account numbers, emails, @handles and WhatsApp/Instagram/Facebook/TikTok/Telegram/X/Snapchat links in `content` are replaced with "••••••" before saving, so buyers and sellers keep talking and paying on Nestly; the response has `contactHidden: true` when that happened.
+ *     description: "Requires authentication and being a participant. Delivered in real time to the other participant via Socket.IO if they're connected. In a conversation involving a seller (anyone with a store), phone numbers, bank account numbers, emails, @handles and WhatsApp/Instagram/Facebook/TikTok/Telegram/X/Snapchat links in `content` are replaced with \"••••••\" before saving, so buyers and sellers keep talking and paying on Nestly; the response has `contactHidden: true` when that happened."
  *     tags:
  *       - Conversation
  *     security:
@@ -143,12 +143,10 @@
  *         description: Message sent successfully
  *       400:
  *         description: Empty message, or replyToId isn't in this conversation
- *       404:
- *         description: Product not available
  *       401:
  *         description: Unauthorized - no or invalid token
  *       404:
- *         description: Conversation not found (or you're not a participant)
+ *         description: Conversation not found (or you're not a participant), or the shared product isn't available
  */
 
 /**

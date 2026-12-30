@@ -18,6 +18,7 @@ import {
   unfollowStoreService,
   getStoreFollowStatusService,
   createShippingOptionService,
+  setFlatDeliveryService,
   bulkCreateShippingOptionsService,
   updateShippingOptionService,
   deleteShippingOptionService,
@@ -305,3 +306,10 @@ export const getStoreTrust = asyncHandler(
     res.status(200).json(apiResponse(trust, "Trust record fetched successfully"));
   }
 );
+
+export const setFlatDelivery = asyncHandler(async (req: Request<SlugParams>, res: Response) => {
+  const store = await setFlatDeliveryService(req.user.id, req.params.slug, req.body.fee);
+  res.status(200).json(
+    apiResponse(store, store.flatDeliveryFee === null ? "Each zone charges its own price again" : "Flat delivery price saved")
+  );
+});

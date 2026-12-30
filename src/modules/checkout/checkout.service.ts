@@ -43,6 +43,7 @@ import { STOCK_HOLD_TX, SoldOutError, assertStockAvailable } from "../../utils/s
 import { cancelSoldOutOrder } from "./sold-out-refund";
 import { GIFT_CLAIM_DAYS } from "../../utils/giftOrders";
 import { notifyGiftSent } from "../gift/gift-notifications";
+import { withFlatRate } from "../../utils/flatDelivery";
 
 const NAIRA_TO_KOBO = 100;
 const LOW_STOCK_THRESHOLD = 5;
@@ -50,6 +51,8 @@ const LOW_STOCK_THRESHOLD = 5;
 interface ShippingSelection {
   storeId: string;
   shippingOptionId: string;
+  // The delivery price the buyer was shown.
+  expectedFee?: number;
 }
 
 export interface SellerNoteInput {
@@ -283,12 +286,22 @@ const buildPendingOrder = async (
       throw new AppError(`Select a shipping option for "${store.name}".`, 400);
     }
 
-    const option = store.shippingOptions.find(
+    const option = withFlatRate(store.shippingOptions, store.flatDeliveryFee).find(
       (o) => o.id === selection.shippingOptionId,
     );
 
     if (!option) {
       throw new AppError(`Invalid shipping option for "${store.name}".`, 400);
+    }
+
+    // The seller changed their delivery price (e.g. a flat rate) after the
+    // buyer saw it: never charge a price they didn't see.
+    if (selection.expectedFee !== undefined && Math.abs(selection.expectedFee - option.fee) >= 0.01) {
+      const naira = (value: number) => `₦${value.toLocaleString("en-NG")}`;
+      throw new AppError(
+        `Delivery from "${store.name}" is now ${option.fee === 0 ? "free" : naira(option.fee)} (it was ${naira(selection.expectedFee)}). Check your new total and pay again.`,
+        409,
+      );
     }
 
     if (!canCarry(option, needed)) {
@@ -958,7 +971,7 @@ export const guestCartQuoteService = async (lines: CheckoutLineInput[]) => {
     const storeLines = quoted.filter((line) => line.product?.storeId === storeId);
     const store = storeLines[0].product!.store;
     const needed = requiredVehicle(storeLines.map((line) => line.product!));
-    const usable = store.shippingOptions.filter((option) => canCarry(option, needed));
+    const usable = withFlatRate(store.shippingOptions.filter((option) => canCarry(option, needed)), store.flatDeliveryFee);
     return {
       id: store.id,
       name: store.name,

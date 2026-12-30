@@ -15,6 +15,7 @@ import {
   productHistoryAdminSchema,
   setProductFeaturedSchema,
   adminOverviewSchema,
+  adminFinanceOrdersSchema,
 } from "./admin.validation";
 import {
   updateUserRole,
@@ -29,6 +30,8 @@ import {
   getProductHistoryAdmin,
   setProductFeatured,
   getAdminOverview,
+  getAdminFinanceSummary,
+  getAdminFinanceOrders,
 } from "./admin.controller";
 
 const router = Router();
@@ -107,5 +110,9 @@ router.patch(
   validate(setProductFeaturedSchema),
   setProductFeatured
 );
+
+// Money: what each order paid whom, and what Nestly's balance is made of.
+router.get("/finance/summary", getAdminFinanceSummary);
+router.get("/finance/orders", validate(adminFinanceOrdersSchema), getAdminFinanceOrders);
 
 export default router;

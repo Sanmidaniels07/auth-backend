@@ -12,6 +12,7 @@ import {
   storeReviewsSchema,
   storeSlugSchema,
   createShippingOptionSchema,
+  setFlatDeliverySchema,
   bulkCreateShippingOptionsSchema,
   updateShippingOptionSchema,
   deleteShippingOptionSchema,
@@ -30,6 +31,7 @@ import {
   unfollowStore,
   getStoreFollowStatus,
   createShippingOption,
+  setFlatDelivery,
   bulkCreateShippingOptions,
   updateShippingOption,
   deleteShippingOption,
@@ -92,6 +94,14 @@ router.get(
   authMiddleware,
   validate(storeSlugSchema),
   getStoreFollowStatus
+);
+
+// One delivery price for every zone (null turns it off).
+router.patch(
+  "/:slug/flat-delivery",
+  authMiddleware,
+  validate(setFlatDeliverySchema),
+  setFlatDelivery
 );
 
 router.post(

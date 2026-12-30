@@ -70,7 +70,7 @@
  *         id: { type: string }
  *         code: { type: string, description: "Share code - /live/{code}" }
  *         title: { type: string }
- *         description: { type: string, nullable: true }
+ *         description: "{ type: string, nullable: true }"
  *         coverImage: { type: string, nullable: true }
  *         scheduledAt: { type: string, format: date-time }
  *         startedAt: { type: string, format: date-time, nullable: true }

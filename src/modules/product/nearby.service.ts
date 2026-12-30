@@ -74,6 +74,7 @@ export const getNearbyProductsService = async ({ state, city, area, category, pa
       id: true,
       city: true,
       state: true,
+      flatDeliveryFee: true,
       shippingOptions: {
         where: { isArchived: false, type: ShippingOptionType.DELIVERY },
         select: { areas: true, state: true, fee: true, vehicle: true },
@@ -84,7 +85,9 @@ export const getNearbyProductsService = async ({ state, city, area, category, pa
   const matched = new Map<string, { tier: NearbyTier; zones: Zone[] }>();
   for (const store of stores) {
     const home = locateStore(store);
-    const zones = target ? zonesReaching(store.shippingOptions, home?.state ?? null, place.state, target) : [];
+    // Flat delivery rate: every zone charges it (these are all delivery zones).
+    const storeZones = store.flatDeliveryFee != null ? store.shippingOptions.map((zone) => ({ ...zone, fee: store.flatDeliveryFee! })) : store.shippingOptions;
+    const zones = target ? zonesReaching(storeZones, home?.state ?? null, place.state, target) : [];
 
     let tier: NearbyTier | null = null;
     if (home?.state === place.state) {

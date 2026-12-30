@@ -30,6 +30,7 @@ import { paystackSplitFor } from "../checkout/checkout.service";
 import { notifyLiveCancelled, notifyLiveRescheduled, notifyLiveStarted } from "./live-notifications";
 import { BuyFromLiveInput, CreateLiveInput, LIVE_CHAT_MAX, LIVE_MAX_PRODUCTS, LIVE_SCHEDULE_MAX_DAYS, UpdateLiveInput } from "./live.validation";
 import { allowedSources, clearStage, silenceBuyer, stageView } from "./live-stage";
+import { withFlatRate } from "../../utils/flatDelivery";
 
 // Live selling. A seller with a fully set-up store schedules a live (or
 // goes live now) and shares /live/{code}. Anyone can open the link; people
@@ -103,6 +104,7 @@ const STORE_SELECT = {
   isSuspended: true,
   rating: true,
   referralCode: true,
+  flatDeliveryFee: true,
   seller: { select: { userId: true } },
 } satisfies Prisma.StoreSelect;
 
@@ -579,7 +581,7 @@ export const getPublicLiveService = async (code: string, viewerId?: string) => {
   return {
     ...baseView(live),
     storeAddress: storePickupAddress(live.store),
-    shippingOptions,
+    shippingOptions: withFlatRate(shippingOptions, live.store.flatDeliveryFee),
     // Share links carry the store's referral code, so sign-ups count for the seller.
     referralCode: live.store.referralCode,
     isOwner: !!viewerId && viewerId === sellerUserId,
@@ -735,7 +737,7 @@ export const buyFromLiveService = async (userId: string, code: string, data: Buy
   if (inStock <= 0) throw new AppError("Sold out.", 400);
   if (quantity > inStock) throw new AppError(`Only ${inStock} left - lower the quantity.`, 400);
 
-  const option = shippingOptions.find((item) => item.id === data.shippingOptionId);
+  const option = withFlatRate(shippingOptions, store.flatDeliveryFee).find((item) => item.id === data.shippingOptionId);
   if (!option) throw new AppError("That delivery option isn't available. Choose another.", 400);
   if (!canCarry(option, product.deliveryVehicle)) {
     throw new AppError(

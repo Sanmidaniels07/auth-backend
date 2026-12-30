@@ -4,6 +4,7 @@ import { Role, UserStatus, SellerStatus } from "@prisma/client";
 import { asyncHandler } from "../../utils/asyncHandlers";
 import { apiResponse } from "../../utils/apiResponse";
 import { IdParams } from "../../types/request.types";
+import { getAdminFinanceOrdersService, getAdminFinanceSummaryService } from "./admin-finance.service";
 import {
   updateUserRoleService,
   updateUserStatusService,
@@ -185,3 +186,18 @@ export const getAdminOverview = asyncHandler(
     );
   }
 );
+
+export const getAdminFinanceSummary = asyncHandler(async (_req: Request, res: Response) => {
+  const summary = await getAdminFinanceSummaryService();
+  res.status(200).json(apiResponse(summary, "Money summary fetched successfully"));
+});
+
+export const getAdminFinanceOrders = asyncHandler(async (req: Request, res: Response) => {
+  const result = await getAdminFinanceOrdersService({
+    page: Math.max(1, Number(req.query.page) || 1),
+    limit: Math.min(50, Math.max(1, Number(req.query.limit) || 20)),
+    search: typeof req.query.search === "string" ? req.query.search : undefined,
+    days: req.query.days ? Number(req.query.days) : undefined,
+  });
+  res.status(200).json(apiResponse(result, "Order money fetched successfully"));
+});
