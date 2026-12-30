@@ -645,3 +645,46 @@ export {};
  *       404:
  *         description: Store not found or suspended
  */
+
+/**
+ * @swagger
+ * /api/stores/{slug}/flat-delivery:
+ *   patch:
+ *     summary: Set one delivery price for all the store's delivery zones
+ *     description: "Requires the store's owner. A number turns it on (0 = free delivery) and every delivery zone charges that price instead of its own - at checkout, gifts, live, payment links (store options) and on the store page. Zones still decide where the store delivers; pickup stays free. null turns it off and each zone charges its own price again. Turning it on needs at least one active delivery zone. Unpaid carts get the new price at checkout (the buyer is asked to confirm if it changed); paid orders keep their own."
+ *     tags:
+ *       - Store
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: slug
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - fee
+ *             properties:
+ *               fee:
+ *                 type: number
+ *                 nullable: true
+ *                 minimum: 0
+ *                 example: 2000
+ *     responses:
+ *       200:
+ *         description: Saved - returns the store's id, slug and flatDeliveryFee
+ *       400:
+ *         description: No active delivery zone yet, or invalid price
+ *       401:
+ *         description: Unauthorized - no or invalid token
+ *       403:
+ *         description: Not the store's owner
+ *       404:
+ *         description: Store not found
+ */

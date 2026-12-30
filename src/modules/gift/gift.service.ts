@@ -27,6 +27,7 @@ import { ClaimGiftInput, SendGiftInput } from "./gift.validation";
 import { holdPayoutFor } from "../../utils/payoutMode";
 import { assertWithinReviewLimit } from "../../utils/sellerReview";
 import { refundGroupGiftContributions } from "../group-gift/group-gift.service";
+import { withFlatRate } from "../../utils/flatDelivery";
 
 // Gift links. The sender pays for one item and picks the seller's delivery
 // zone the recipient lives in (or a pickup point) - not their street
@@ -125,7 +126,7 @@ export const resolveGiftItem = async (
     recipientId = recipient.id;
   }
 
-  const option = store.shippingOptions.find((o) => o.id === data.shippingOptionId);
+  const option = withFlatRate(store.shippingOptions, store.flatDeliveryFee).find((o) => o.id === data.shippingOptionId);
   if (!option) throw new AppError("That delivery option isn't available. Choose another.", 400);
   if (!canCarry(option, product.deliveryVehicle)) {
     throw new AppError(

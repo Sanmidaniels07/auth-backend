@@ -14,6 +14,7 @@ import {
 
 import prisma from "../../prisma/prisma";
 import { AppError } from "../../utils/appError";
+import { withFlatRate } from "../../utils/flatDelivery";
 import { generateUniqueSlug } from "../../utils/slugify";
 import { initializePaystackTransaction } from "../../utils/paystack";
 import { snapshotOf } from "../../utils/orderItemSnapshot";
@@ -394,6 +395,7 @@ const PUBLIC_LINK_INCLUDE = {
       rating: true,
       paystackSubaccountCode: true,
       payoutAccountUpdatedAt: true,
+      flatDeliveryFee: true,
       seller: { select: { userId: true } },
       shippingOptions: { where: { isArchived: false }, orderBy: { fee: "asc" } },
     },
@@ -404,7 +406,10 @@ type PublicLink = Prisma.PaymentLinkGetPayload<{ include: typeof PUBLIC_LINK_INC
 
 // Zones / pickup points the buyer can choose for this item (its vehicle).
 const usableOptions = (link: PublicLink) =>
-  link.store.shippingOptions.filter((option) => canCarry(option, link.product.deliveryVehicle));
+  withFlatRate(
+    link.store.shippingOptions.filter((option) => canCarry(option, link.product.deliveryVehicle)),
+    link.store.flatDeliveryFee
+  );
 
 const findLiveLink = async (code: string) => {
   const link = await prisma.paymentLink.findUnique({ where: { code }, include: PUBLIC_LINK_INCLUDE });
@@ -594,7 +599,7 @@ const startLinkPayment = async (
   };
   if (link.deliveryType === PaymentLinkDelivery.STORE_OPTIONS) {
     if (!data.shippingOptionId) throw new AppError("Choose how you'd like to receive it.", 400);
-    const option = store.shippingOptions.find((o) => o.id === data.shippingOptionId);
+    const option = withFlatRate(store.shippingOptions, store.flatDeliveryFee).find((o) => o.id === data.shippingOptionId);
     if (!option) throw new AppError("That delivery option isn't available. Choose another.", 400);
     if (!canCarry(option, product.deliveryVehicle)) {
       throw new AppError(

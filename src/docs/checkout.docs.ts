@@ -42,6 +42,9 @@
  *                       type: string
  *                     shippingOptionId:
  *                       type: string
+ *                     expectedFee:
+ *                       type: number
+ *                       description: The delivery price the buyer was shown. If the seller's price changed since (e.g. a flat delivery rate), checkout returns 409 instead of charging the new price.
  *               couponCode:
  *                 type: string
  *               deliveryPhone:
@@ -68,6 +71,8 @@
  *         description: Checkout initiated successfully, returns the order plus a Paystack accessCode (for the inline popup) and authorizationUrl (for a redirect-based fallback)
  *       400:
  *         description: Cart is empty, a product is unavailable/out of stock, a required shipping selection is missing/invalid, or the coupon is invalid
+ *       409:
+ *         description: A seller's delivery price changed since the buyer saw it (expectedFee) - show the new total and let them pay again
  *       401:
  *         description: Unauthorized - no or invalid token
  *       404:
@@ -107,6 +112,9 @@
  *                       type: string
  *                     shippingOptionId:
  *                       type: string
+ *                     expectedFee:
+ *                       type: number
+ *                       description: The delivery price the buyer was shown. If the seller's price changed since (e.g. a flat delivery rate), checkout returns 409 instead of charging the new price.
  *               couponCode:
  *                 type: string
  *               deliveryPhone:
@@ -133,6 +141,8 @@
  *         description: Payment charged and order finalized successfully
  *       400:
  *         description: Cart is empty, a product is unavailable/out of stock, a required shipping selection is missing/invalid, the coupon is invalid, or the card charge failed
+ *       409:
+ *         description: A seller's delivery price changed since the buyer saw it (expectedFee) - show the new total and let them pay again
  *       401:
  *         description: Unauthorized - no or invalid token
  *       404:
@@ -230,7 +240,7 @@ export {};
  *               address: { type: string }
  *               city: { type: string }
  *               state: { type: string }
- *               shippingSelections: { type: array, items: { type: object, properties: { storeId: { type: string }, shippingOptionId: { type: string } } } }
+ *               shippingSelections: { type: array, items: { type: object, properties: { storeId: { type: string }, shippingOptionId: { type: string }, expectedFee: { type: number } } } }
  *               sellerNotes: { type: array, items: { type: object, properties: { storeId: { type: string }, note: { type: string } } } }
  *               source: { type: string }
  *               referralCode: { type: string }
@@ -238,7 +248,7 @@ export {};
  *       201:
  *         description: Checkout started - open Paystack with accessCode, then POST /api/payment-links/guest-orders/{guestToken}/verify
  *       409:
- *         description: This email has a Nestly account - log in to pay
+ *         description: This email has a Nestly account - log in to pay, or a seller's delivery price changed since the buyer saw it (expectedFee)
  *
  * /api/payment-links/guest-orders/{token}/decline-account:
  *   post:

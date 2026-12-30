@@ -198,3 +198,14 @@ export const adminVerifyStoreSchema = z.object({
 
 export type CreateStoreInput = z.infer<typeof createStoreSchema>["body"];
 export type UpdateStoreInput = z.infer<typeof updateStoreSchema>["body"];
+
+// One delivery price for every delivery zone: a number turns it on (0 =
+// free delivery), null turns it off.
+export const setFlatDeliverySchema = z.object({
+  params: z.object({
+    slug: z.string(),
+  }),
+  body: z.object({
+    fee: zoneFields.fee.nullable(),
+  }),
+});

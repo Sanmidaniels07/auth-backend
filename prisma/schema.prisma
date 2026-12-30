@@ -1152,6 +1152,12 @@ model Store {
   paystackRecipientCode String?
   paystackRecipientFor  String?
 
+  // One delivery price for every delivery zone (null = off, each zone
+  // charges its own; 0 = free delivery). Zones still decide where the
+  // store delivers; pickup stays free. Applied wherever a delivery price
+  // is shown or charged (utils/flatDelivery) - paid orders keep their copy.
+  flatDeliveryFee Float?
+
   payoutAccountChanges PayoutAccountChange[]
 
   products Product[]

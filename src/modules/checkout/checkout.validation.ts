@@ -31,6 +31,8 @@ export const initiateCheckoutSchema = z.object({
         z.object({
           storeId: z.string(),
           shippingOptionId: z.string(),
+          // The delivery price the buyer saw - checkout stops if it has changed.
+          expectedFee: z.number().min(0).optional(),
         })
       )
       .optional(),
@@ -56,6 +58,8 @@ export const checkoutWithSavedCardSchema = z.object({
         z.object({
           storeId: z.string(),
           shippingOptionId: z.string(),
+          // The delivery price the buyer saw - checkout stops if it has changed.
+          expectedFee: z.number().min(0).optional(),
         })
       )
       .optional(),
@@ -92,7 +96,9 @@ export const guestCheckoutSchema = z.object({
     address: z.string().trim().min(5, "Enter your street address.").max(300).optional(),
     city: z.string().trim().min(2, "Enter your city or area.").max(80).optional(),
     state: z.string().trim().min(2, "Choose your state.").max(80).optional(),
-    shippingSelections: z.array(z.object({ storeId: z.string(), shippingOptionId: z.string() })).min(1),
+    shippingSelections: z
+      .array(z.object({ storeId: z.string(), shippingOptionId: z.string(), expectedFee: z.number().min(0).optional() }))
+      .min(1),
     sellerNotes: sellerNotesSchema,
     source: trafficSourceField,
     referralCode: z.string().trim().max(20).optional(),
