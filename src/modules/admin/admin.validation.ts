@@ -120,3 +120,13 @@ export const adminOverviewSchema = z.object({
     days: z.enum(["7", "30", "90"]).optional(),
   }),
 });
+
+// Admin "Money": every paid order's breakdown.
+export const adminFinanceOrdersSchema = z.object({
+  query: z.object({
+    page: z.string().regex(/^\d+$/).optional(),
+    limit: z.string().regex(/^\d+$/).optional(),
+    search: z.string().max(100).optional(),
+    days: z.enum(["7", "30", "90"]).optional(),
+  }),
+});

@@ -499,3 +499,63 @@ export {};
  *       200:
  *         description: The summary
  */
+
+/**
+ * @swagger
+ * /api/admin/finance/summary:
+ *   get:
+ *     summary: What Nestly's Paystack balance is made of
+ *     description: "Requires ADMIN. Live Paystack NGN balance (`paystackBalance`, null if Paystack can't be reached), money in it that isn't Nestly's (`owed` - sellers' held orders by state, older orders on the manual ledger, unclaimed gifts, failed refunds), transfers in flight (`sendingNow`), estimated transfer fees paid so far, and `nestlyCanWithdraw` (balance less everything owed, never below 0)."
+ *     tags:
+ *       - Admin
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Money summary fetched successfully
+ *       401:
+ *         description: Unauthorized - no or invalid token
+ *       403:
+ *         description: Forbidden - not an admin
+ */
+
+/**
+ * @swagger
+ * /api/admin/finance/orders:
+ *   get:
+ *     summary: Every paid order's money breakdown
+ *     description: "Requires ADMIN. Newest first. Each order has what the customer paid, refunds, and per seller the items total, commission (rate snapshotted at checkout), delivery fee, seller share, how they're paid (`route` - HELD, SPLIT or MANUAL) and where that stands (`state` - AWAITING_DELIVERY, IN_RETURN_WINDOW, ON_HOLD, READY, SENDING, PAID, PAID_AT_CHECKOUT, MANUAL_LEDGER, NOTHING_DUE, GIFT_UNCLAIMED). `nestly` is commission less coupon less Paystack's estimated fee. `totals` cover every order matching the filters, not just this page."
+ *     tags:
+ *       - Admin
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           maximum: 50
+ *       - in: query
+ *         name: search
+ *         description: Order number, buyer name or email, or store name
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: days
+ *         schema:
+ *           type: string
+ *           enum: ["7", "30", "90"]
+ *     responses:
+ *       200:
+ *         description: Order money fetched successfully
+ *       400:
+ *         description: Invalid query
+ *       401:
+ *         description: Unauthorized - no or invalid token
+ *       403:
+ *         description: Forbidden - not an admin
+ */

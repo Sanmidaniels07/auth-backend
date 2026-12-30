@@ -314,3 +314,14 @@ export const verifyPaystackWebhookSignature = (
 
   return hash === signature;
 };
+
+/** Money in Nestly's Paystack NGN balance right now (naira). */
+export const getPaystackBalance = async () => {
+  const json = await paystackFetch("/balance", { method: "GET" });
+  const ngn = (json.data as { currency: string; balance: number }[]).find((b) => b.currency === "NGN");
+  return ngn ? ngn.balance / 100 : 0;
+};
+
+// Paystack's NGN transfer fee: ₦10 up to ₦5,000, ₦25 up to ₦50,000, ₦50
+// above. An estimate for reports - Paystack charges the real one.
+export const estimateTransferFee = (naira: number) => (naira <= 5000 ? 10 : naira <= 50000 ? 25 : 50);
