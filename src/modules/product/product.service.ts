@@ -1,4 +1,4 @@
-import { ProductCondition, ProductStatus } from "@prisma/client";
+import { ProductCondition, ProductStatus, ShippingOptionType } from "@prisma/client";
 
 import prisma from "../../prisma/prisma";
 import { AppError } from "../../utils/appError";
@@ -457,8 +457,9 @@ export const getPublicProductByIdService = async (
           brandColor: true,
           isSuspended: true,
           // So buyers can message the seller about this product.
+          flatDeliveryFee: true,
           seller: { select: { userId: true } },
-          _count: { select: { shippingOptions: { where: { isArchived: false } } } },
+          shippingOptions: { where: { isArchived: false }, select: { type: true } },
         },
       },
     },
@@ -470,9 +471,19 @@ export const getPublicProductByIdService = async (
   }
 
   // canDeliver: the store has a delivery zone or pickup point - without
-  // one the product can be viewed but not bought.
-  const { _count, seller, ...store } = product.store;
-  return { ...product, store: { ...store, sellerUserId: seller.userId, canDeliver: _count.shippingOptions > 0 } };
+  // one the product can be viewed but not bought. freeDelivery: the seller
+  // set a flat delivery price of ₦0 and delivers somewhere.
+  const { shippingOptions, seller, ...store } = product.store;
+  const delivers = shippingOptions.some((option) => option.type === ShippingOptionType.DELIVERY);
+  return {
+    ...product,
+    store: {
+      ...store,
+      sellerUserId: seller.userId,
+      canDeliver: shippingOptions.length > 0,
+      freeDelivery: delivers && store.flatDeliveryFee === 0,
+    },
+  };
 };
 
 export const getFeaturedProductsService = async (

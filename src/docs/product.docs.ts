@@ -443,7 +443,7 @@
  * /api/products/{id}:
  *   get:
  *     summary: Get a published product by id
- *     description: Public endpoint. Returns products with status PUBLISHED, OUT_OF_STOCK or UPDATING (being updated by the seller - `relistAt` says when it can be bought again; sold-out pages stay viewable so buyers can ask to be told when they're back - see /api/stock-alerts); listings and search only include PUBLISHED. Products of a suspended store return 404, except to admins (send their token), who can still review them - store.isSuspended tells them. `store.sellerUserId` is the seller's user id (to start a chat). `store.canDeliver` is false when the store has no delivery zone and no pickup point - the product can be viewed but not added to a cart.
+ *     description: Public endpoint. Returns products with status PUBLISHED, OUT_OF_STOCK or UPDATING (being updated by the seller - `relistAt` says when it can be bought again; sold-out pages stay viewable so buyers can ask to be told when they're back - see /api/stock-alerts); listings and search only include PUBLISHED. Products of a suspended store return 404, except to admins (send their token), who can still review them - store.isSuspended tells them. `store.sellerUserId` is the seller's user id (to start a chat). `store.canDeliver` is false when the store has no delivery zone and no pickup point - the product can be viewed but not added to a cart. `store.freeDelivery` is true when the seller set a flat delivery price of 0 (and delivers somewhere).
  *     tags:
  *       - Product
  *     security: []
