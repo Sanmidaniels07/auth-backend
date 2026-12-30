@@ -52,7 +52,7 @@
  *               brandColor:
  *                 type: string
  *                 nullable: true
- *                 description: Brand colour as hex (#rrggbb, rrggbb or #rgb), stored lowercase as #rrggbb. Shown on the store page, products and pay links; the website shades it so it stays readable in light and dark mode. "" or null goes back to Nestly colours.
+ *                 description: "Brand colour as hex (#rrggbb, rrggbb or #rgb), stored lowercase as #rrggbb. Shown on the store page, products and pay links; the website shades it so it stays readable in light and dark mode. \"\" or null goes back to Nestly colours."
  *                 example: "#0f766e"
  *               instagram:
  *                 type: string
@@ -70,7 +70,7 @@
  *               whatsapp:
  *                 type: string
  *                 nullable: true
- *                 description: Phone number in any common format (0815 967 1809, +234..., wa.me link) - stored as 2348159671809. Not shown to buyers: only the owner and admins see it.
+ *                 description: "Phone number in any common format (0815 967 1809, +234..., wa.me link) - stored as 2348159671809. Not shown to buyers: only the owner and admins see it."
  *     responses:
  *       201:
  *         description: Store created successfully
@@ -584,7 +584,7 @@
  *               brandColor:
  *                 type: string
  *                 nullable: true
- *                 description: Brand colour as hex (#rrggbb, rrggbb or #rgb), stored lowercase as #rrggbb. Shown on the store page, products and pay links; the website shades it so it stays readable in light and dark mode. "" or null goes back to Nestly colours.
+ *                 description: "Brand colour as hex (#rrggbb, rrggbb or #rgb), stored lowercase as #rrggbb. Shown on the store page, products and pay links; the website shades it so it stays readable in light and dark mode. \"\" or null goes back to Nestly colours."
  *                 example: "#0f766e"
  *               instagram:
  *                 type: string
@@ -602,7 +602,7 @@
  *               whatsapp:
  *                 type: string
  *                 nullable: true
- *                 description: Phone number in any common format (0815 967 1809, +234..., wa.me link) - stored as 2348159671809. Not shown to buyers: only the owner and admins see it.
+ *                 description: "Phone number in any common format (0815 967 1809, +234..., wa.me link) - stored as 2348159671809. Not shown to buyers: only the owner and admins see it."
  *     responses:
  *       200:
  *         description: Store updated successfully

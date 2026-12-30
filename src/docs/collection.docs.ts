@@ -133,7 +133,7 @@
  *             type: object
  *             properties:
  *               name: { type: string }
- *               description: { type: string, nullable: true }
+ *               description: "{ type: string, nullable: true }"
  *               productIds: { type: array, items: { type: string } }
  *               isActive: { type: boolean }
  *     responses:

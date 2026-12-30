@@ -2,7 +2,7 @@
  * @swagger
  * tags:
  *   name: StockAlert
- *   description: "Notify me when it's back" for sold-out products
+ *   description: "\"Notify me when it's back\" for sold-out products"
  */
 
 /**
